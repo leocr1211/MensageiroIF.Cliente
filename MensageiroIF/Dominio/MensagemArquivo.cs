@@ -1,8 +1,4 @@
-﻿using MensageiroIF.Contratos;
-using MensageiroIF.Dominio;
-using MensageiroIF.Excecoes;
-using MensageiroIF.Infraestrutura;
-using MensageiroIF.Servicos;
+﻿using MensageiroIF.Excecoes;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -49,7 +45,6 @@ namespace MensageiroIF.Dominio
         {
             GaranteDiretorio();
             string caminho = "C:\\MensageiroIF\\historico.txt";
-
             using (Stream saida = File.Open(caminho, FileMode.Create))
             using (StreamWriter escritor = new StreamWriter(saida))
             {
@@ -65,8 +60,7 @@ namespace MensageiroIF.Dominio
                 if (!File.Exists(caminho))
                 {
                     File.Create(caminho).Close();
-                }
-                
+                }     
                 using (Stream arquivo = File.Open(caminho, FileMode.Open, FileAccess.Read))
                 using (StreamReader leitor = new StreamReader(arquivo))
                 {

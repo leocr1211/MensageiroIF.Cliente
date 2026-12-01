@@ -2,7 +2,6 @@
 using System.IO;
 using System.Threading;
 using MensageiroIF.Excecoes;
-
 namespace MensageiroIF.Servidor
 {
     public static class ProcessadorEventos

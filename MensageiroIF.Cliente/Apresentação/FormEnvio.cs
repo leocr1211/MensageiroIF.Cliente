@@ -153,12 +153,7 @@ namespace MensageiroIF.Cliente.Apresentação
             CarregarDestinatarios();
             AtualizarHistorico();
         }
-        private void lstHistorico_SelectedIndexChanged(object sender, EventArgs e)
-        {
-        }
-        private void comboBox1_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            AtualizarHistorico();
-        }
+        private void lstHistorico_SelectedIndexChanged(object sender, EventArgs e){}
+        private void comboBox1_SelectedIndexChanged(object sender, EventArgs e) {AtualizarHistorico();}
     }
 }

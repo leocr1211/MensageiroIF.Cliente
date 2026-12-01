@@ -1,7 +1,4 @@
-﻿using MensageiroIF.Contratos;
-using MensageiroIF.Dominio;
-using MensageiroIF.Infraestrutura;
-using MensageiroIF.Servicos;
+﻿using MensageiroIF.Dominio;
 using MensageiroIF.Excecoes;
 using System;
 using System.Collections.Generic;
@@ -19,28 +16,24 @@ namespace MensageiroIF.Infraestrutura
             {
                 throw new ProtocoloInvalidoException("O protocolo não pode estar vazio.");
             }
-
             string[] campos = linha.Split('|');
 
             if (campos.Length < 5)
             {
                 throw new ProtocoloInvalidoException("O protocolo possui campos insuficientes.");
             }
-
             string comando = campos[0].Trim();
 
             if (comando != "ENVIAR")
             {
                 throw new ProtocoloInvalidoException("Comando inválido. Esperado: ENVIAR.");
             }
-
             string Remetente = campos[1].Trim();
             if (string.IsNullOrWhiteSpace(Remetente))
             {
                 throw new ProtocoloInvalidoException("O remetente não pode estar vazio.");
             }
             string Destinatario = campos[2].Trim();
-            
             string dataTexto = campos[3].Trim();
             DateTime dataHora;
             bool dataValida = DateTime.TryParse(dataTexto, out dataHora);
@@ -48,7 +41,6 @@ namespace MensageiroIF.Infraestrutura
             {
                 throw new ProtocoloInvalidoException("A data informada é inválida.");
             }
-            
             string conteudo = string.Join("|", campos.Skip(4));
             if (string.IsNullOrWhiteSpace(conteudo))
             {
@@ -57,12 +49,10 @@ namespace MensageiroIF.Infraestrutura
             Usuario remetente = new Usuario(Remetente);
             Usuario destinatario = new Usuario(Destinatario);
             MensagemTexto mensagem = new MensagemTexto(conteudo, remetente, destinatario, dataHora);
-
             mensagem.Remetente = remetente.Apelido;
             mensagem.Destinatario = destinatario.Apelido;
             mensagem.Corpo = conteudo;
             mensagem.Data = dataHora;
-
             return mensagem;
         }
     }

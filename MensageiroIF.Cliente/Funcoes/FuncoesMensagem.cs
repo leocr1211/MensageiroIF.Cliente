@@ -1,7 +1,6 @@
 ﻿using System.Collections.Generic;
 using MensageiroIF.Dominio;
 using MensageiroIF.Infraestrutura;
-
 namespace MensageiroIF.Cliente.Funcoes
 {
     public class FuncoesMensagem
@@ -12,7 +11,6 @@ namespace MensageiroIF.Cliente.Funcoes
         {
             repositorio.Guardar(mensagem);
         }
-
         public static List<Mensagem> ObterMensagens()
         {
             return repositorio.Listar();

@@ -1,8 +1,5 @@
 ﻿using MensageiroIF.Contratos;
 using MensageiroIF.Dominio;
-using MensageiroIF.Infraestrutura;
-using MensageiroIF.Servicos;
-using MensageiroIF.Excecoes;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,7 +11,6 @@ namespace MensageiroIF.Infraestrutura
     public class RepositorioFalso : IRepositorioDeMensagens
     {
         public int ContadorChamadas { get; private set; } = 0;
-
         public void Guardar(Mensagem m)
         {
             ContadorChamadas++;

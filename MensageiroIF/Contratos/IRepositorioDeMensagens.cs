@@ -1,14 +1,9 @@
-﻿using MensageiroIF.Contratos;
-using MensageiroIF.Dominio;
-using MensageiroIF.Infraestrutura;
-using MensageiroIF.Servicos;
-using MensageiroIF.Excecoes;
+﻿using MensageiroIF.Dominio;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-
 namespace MensageiroIF.Contratos
 {
     public interface IRepositorioDeMensagens

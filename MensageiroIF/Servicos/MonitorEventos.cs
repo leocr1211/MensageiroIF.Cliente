@@ -1,10 +1,8 @@
-﻿
-using MensageiroIF.Excecoes;
+﻿using MensageiroIF.Excecoes;
 using MensageiroIF.Servidor;
 using System;
 using System.IO;
 using System.Threading;
-
 namespace MensageiroIF.Servicos
 {
     public static class MonitorEventos
@@ -15,9 +13,7 @@ namespace MensageiroIF.Servicos
         {
             Console.WriteLine("Servidor iniciado!");
             Console.WriteLine("Monitorando eventos...\n");
-
             int ultimaLinha = 0;
-
             while (true)
             {
                 try

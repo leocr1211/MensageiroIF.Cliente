@@ -1,4 +1,4 @@
-﻿using MensageiroIF.Excecoes;
+﻿using MensageiroIF.Servicos;
 using System;
 using System.Collections.Concurrent;
 using System.IO;

@@ -19,7 +19,6 @@ namespace MensageiroIF.Cliente.Apresentação
     public partial class ControleDeLogin : UserControl
     {
         private static Dictionary<string, string> usuarios = new Dictionary<string, string>();
-
         private static string caminhoArquivo = "usuarios.txt";
         public string NomeDoUsuario
         {
@@ -43,7 +42,6 @@ namespace MensageiroIF.Cliente.Apresentação
         }
         public ControleDeLogin()
         {
- 
             InitializeComponent();
         }
         static ControleDeLogin()
@@ -68,20 +66,15 @@ namespace MensageiroIF.Cliente.Apresentação
                 }
             }
         }
-        private void grpCaixaDeLogin_Enter(object sender, EventArgs e)
-        {
-
-        }
+        private void grpCaixaDeLogin_Enter(object sender, EventArgs e){}
         private void btnEntra_Click(object sender, EventArgs e)
         {
             string nome = NomeDoUsuario.Trim();
             string senha = SenhaDoUsuario;
-
             if (FuncoesUsuario.VerificarLogin(nome, senha))
             {
                 MessageBox.Show("Login realizado!");
                 FuncoesEventos.RegistrarEntrada(nome);
-
                 Usuario remetente = new Usuario(nome);
                 IRepositorioDeMensagens repo = new RepositorioEmArquivo();
                 ServicoDeHistorico servico = new ServicoDeHistorico(repo);

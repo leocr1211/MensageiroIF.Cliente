@@ -1,9 +1,4 @@
-﻿using MensageiroIF.Contratos;
-using MensageiroIF.Dominio;
-using MensageiroIF.Excecoes;
-using MensageiroIF.Infraestrutura;
-using MensageiroIF.Servicos;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
