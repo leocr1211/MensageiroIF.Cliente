@@ -7,10 +7,9 @@ namespace MensageiroIF.Servicos
 {
     public static class MonitorEventos
     {
-        private static readonly string caminhoArquivo = @"C:\MensageiroIF\eventos.txt";
-
         public static void Iniciar()
         {
+            CaminhosPadrao.GarantirPastaRaiz();
             Console.WriteLine("Servidor iniciado!");
             Console.WriteLine("Monitorando eventos...\n");
             int ultimaLinha = 0;
@@ -18,10 +17,9 @@ namespace MensageiroIF.Servicos
             {
                 try
                 {
-                    if (File.Exists(caminhoArquivo))
+                    if (File.Exists(CaminhosPadrao.CaminhoEventos))
                     {
-                        string[] linhas =
-                            File.ReadAllLines(caminhoArquivo);
+                        string[] linhas = File.ReadAllLines(CaminhosPadrao.CaminhoEventos);
 
                         while (ultimaLinha < linhas.Length)
                         {

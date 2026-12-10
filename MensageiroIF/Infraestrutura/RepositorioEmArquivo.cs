@@ -17,7 +17,8 @@ namespace MensageiroIF.Infraestrutura
         private readonly CanalArquivo canal;
         public RepositorioEmArquivo()
         {
-            canal = new CanalArquivo("historico.txt");
+            CaminhosPadrao.GarantirPastaRaiz();
+            canal = new CanalArquivo(CaminhosPadrao.CaminhoHistorico);
         }
         public void Guardar(Mensagem mensagem)
         {

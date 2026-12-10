@@ -29,12 +29,12 @@
         private void InitializeComponent()
         {
             this.grpCaixaDeLogin = new System.Windows.Forms.GroupBox();
+            this.btnCasdastra = new System.Windows.Forms.Button();
+            this.btnEntra = new System.Windows.Forms.Button();
             this.txtNomedoUsuario = new System.Windows.Forms.TextBox();
             this.label2 = new System.Windows.Forms.Label();
             this.txtSenhaDoUsuario = new System.Windows.Forms.TextBox();
             this.label1 = new System.Windows.Forms.Label();
-            this.btnEntra = new System.Windows.Forms.Button();
-            this.btnCasdastra = new System.Windows.Forms.Button();
             this.grpCaixaDeLogin.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -53,6 +53,26 @@
             this.grpCaixaDeLogin.TabStop = false;
             this.grpCaixaDeLogin.Text = "Cadastro/Login";
             this.grpCaixaDeLogin.Enter += new System.EventHandler(this.grpCaixaDeLogin_Enter);
+            // 
+            // btnCasdastra
+            // 
+            this.btnCasdastra.Location = new System.Drawing.Point(322, 268);
+            this.btnCasdastra.Name = "btnCasdastra";
+            this.btnCasdastra.Size = new System.Drawing.Size(113, 47);
+            this.btnCasdastra.TabIndex = 7;
+            this.btnCasdastra.Text = "Cadastrar";
+            this.btnCasdastra.UseVisualStyleBackColor = true;
+            this.btnCasdastra.Click += new System.EventHandler(this.btnCasdastra_Click);
+            // 
+            // btnEntra
+            // 
+            this.btnEntra.Location = new System.Drawing.Point(59, 268);
+            this.btnEntra.Name = "btnEntra";
+            this.btnEntra.Size = new System.Drawing.Size(116, 47);
+            this.btnEntra.TabIndex = 6;
+            this.btnEntra.Text = "Entrar";
+            this.btnEntra.UseVisualStyleBackColor = true;
+            this.btnEntra.Click += new System.EventHandler(this.btnEntra_Click);
             // 
             // txtNomedoUsuario
             // 
@@ -87,26 +107,6 @@
             this.label1.Size = new System.Drawing.Size(41, 13);
             this.label1.TabIndex = 2;
             this.label1.Text = "Nome :";
-            // 
-            // btnEntra
-            // 
-            this.btnEntra.Location = new System.Drawing.Point(59, 268);
-            this.btnEntra.Name = "btnEntra";
-            this.btnEntra.Size = new System.Drawing.Size(116, 47);
-            this.btnEntra.TabIndex = 6;
-            this.btnEntra.Text = "Entrar";
-            this.btnEntra.UseVisualStyleBackColor = true;
-            this.btnEntra.Click += new System.EventHandler(this.btnEntra_Click);
-            // 
-            // btnCasdastra
-            // 
-            this.btnCasdastra.Location = new System.Drawing.Point(322, 268);
-            this.btnCasdastra.Name = "btnCasdastra";
-            this.btnCasdastra.Size = new System.Drawing.Size(113, 47);
-            this.btnCasdastra.TabIndex = 7;
-            this.btnCasdastra.Text = "Cadastrar";
-            this.btnCasdastra.UseVisualStyleBackColor = true;
-            this.btnCasdastra.Click += new System.EventHandler(this.btnCasdastra_Click);
             // 
             // ControleDeLogin
             // 

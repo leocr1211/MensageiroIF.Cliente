@@ -9,7 +9,7 @@ namespace MensageiroIF.Dominio
 {
     internal class MensagemArquivo
     {
-        private static readonly string caminhoArquivo = "C:\\MensageiroIF";
+
         public static void GaranteDiretorio()
         {
             string pasta = "C:\\MensageiroIF";
@@ -22,14 +22,12 @@ namespace MensageiroIF.Dominio
         {
             GaranteDiretorio();
             string caminho = "C:\\MensageiroIF\\entrada.txt";
-
             if (!File.Exists(caminho))
             {
-                File.Create(caminho).Close(); 
+                File.Create(caminho).Close();
                 System.Diagnostics.Debug.WriteLine("O arquivo 'entrada.txt' não existia e foi criado vazio.");
                 return;
             }
-
             using (Stream arquivo = File.Open(caminho, FileMode.Open))
             using (StreamReader leitor = new StreamReader(arquivo))
             {

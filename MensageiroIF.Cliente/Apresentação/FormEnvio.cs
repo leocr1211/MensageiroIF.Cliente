@@ -71,7 +71,7 @@ namespace MensageiroIF.Cliente.Apresentação
         {
             lstHistorico.Items.Clear();
             if (cmbDestinatario.SelectedItem == null)
-                return;
+            return;
             string selecionado = cmbDestinatario.SelectedItem.ToString();
             List<Mensagem> mensagens = servico.ObterHistorico();
             foreach (Mensagem mensagem in mensagens)

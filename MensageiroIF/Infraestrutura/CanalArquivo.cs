@@ -1,4 +1,5 @@
-﻿using System;
+﻿using MensageiroIF.Contratos;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -6,12 +7,13 @@ using System.Text;
 using System.Threading.Tasks;
 namespace MensageiroIF.Infraestrutura
 {
-    class CanalArquivo
+    class CanalArquivo : ICanalDeComunicacao
     {
         private readonly string caminho;
-        public CanalArquivo(string nomeArquivo)
+        public CanalArquivo(string caminhoArquivo)
         {
-            caminho = nomeArquivo;
+            caminho = caminhoArquivo;
+            CaminhosPadrao.GarantirPastaRaiz();
 
             if (!File.Exists(caminho))
             {
@@ -28,8 +30,25 @@ namespace MensageiroIF.Infraestrutura
             {
                 return new List<string>();
             }
-            return new List<string>(File.ReadAllLines(caminho));
+            try
+            {
+                using (FileStream stream = new FileStream(caminho, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                using (StreamReader reader = new StreamReader(stream))
+                {
+                    List<string> linhas = new List<string>();
+                    string linha;
+                    while ((linha = reader.ReadLine()) != null)
+                    {
+                        linhas.Add(linha);
+                    }
+                    return linhas;
+                }
+            }
+            catch (IOException)
+            {
+                // Se não conseguir ler agora, retorna lista vazia e tenta depois
+                return new List<string>();
+            }
         }
     }
 }
-
