@@ -1,39 +1,48 @@
-﻿using MensageiroIF.Contratos;
+using MensageiroIF.Contratos;
 using MensageiroIF.Dominio;
 using MensageiroIF.Excecoes;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+
 namespace MensageiroIF.Servicos
 {
     public class ServicoDeHistorico
     {
-        private IRepositorioDeMensagens repo;
-        public ServicoDeHistorico(IRepositorioDeMensagens r)
+        private readonly IRepositorioDeMensagens repo;
+
+        public ServicoDeHistorico(IRepositorioDeMensagens repositorio)
         {
-            repo = r;
+            repo = repositorio;
         }
-        public int Resumo()
+
+        public int Contar()
         {
             return repo.Listar().Count;
         }
-        public void AdicionarMensagem(Mensagem m)
+
+        public void Registrar(string texto, string remetente, string destinatario, DateTime data)
         {
-            repo.Guardar(m);
+            texto = (texto ?? "").Trim();
+            if (texto == "")
+                throw new MensagemInvalidaException("Digite uma mensagem.");
+            if (texto.Length > Constantes.LimiteMensagem)
+                throw new MensagemInvalidaException($"A mensagem passa de {Constantes.LimiteMensagem} caracteres.");
+            if (string.IsNullOrWhiteSpace(remetente) || string.IsNullOrWhiteSpace(destinatario))
+                throw new MensagemInvalidaException("Remetente e destinatário são obrigatórios.");
+
+            repo.Guardar(new MensagemTexto(texto, remetente, destinatario, data));
         }
-        public void Registrar(string texto, Usuario autor, Usuario destinatario, DateTime data)
+
+        // Chat Geral: tudo enviado para o chat geral.
+        // Conversa privada: mensagens entre "eu" e "outro", nos dois sentidos.
+        public List<Mensagem> ObterConversa(string eu, string outro)
         {
-            if (string.IsNullOrWhiteSpace(texto))
-                throw new ProtocoloInvalidoException("A mensagem esta vazia.");
-            if (texto.Length > 250)
-                throw new ProtocoloInvalidoException("A mensagem passa de 250 caracteres.");
-            repo.Guardar(new MensagemTexto(texto, autor, destinatario, data));
-        }
-        public List<Mensagem> ObterHistorico()
-        {
-            return repo.Listar();
+            return repo.Listar().Where(m =>
+                outro == Constantes.ChatGeral
+                    ? m.Destinatario == Constantes.ChatGeral
+                    : (m.Remetente == eu && m.Destinatario == outro) ||
+                      (m.Remetente == outro && m.Destinatario == eu)).ToList();
         }
     }
 }

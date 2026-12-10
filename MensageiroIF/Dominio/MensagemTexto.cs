@@ -1,22 +1,16 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System;
+
 namespace MensageiroIF.Dominio
 {
     public class MensagemTexto : Mensagem
     {
-        public MensagemTexto(string texto, Usuario de, Usuario para, DateTime data)
+        public MensagemTexto(string texto, string remetente, string destinatario, DateTime data) : base(remetente, destinatario, data, texto)
         {
-            Corpo = texto;
-            Remetente = de.Apelido;
-            Destinatario = para.Apelido;
-            Data = data;
         }
-        public override void Exibir()
+
+        public override string Formatar()
         {
-            Console.WriteLine($"\n[TEXTO] - {Remetente} para {Destinatario} ({Data:HH:mm}): {Corpo}");
+            return $"[{Data:dd/MM HH:mm}] {Remetente}: {Corpo}";
         }
     }
 }

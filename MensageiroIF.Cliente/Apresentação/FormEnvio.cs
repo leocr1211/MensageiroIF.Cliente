@@ -1,12 +1,14 @@
-﻿using MensageiroIF.Dominio;
-using MensageiroIF.Servicos;
-using MensageiroIF.Funcoes;
+using MensageiroIF.Dominio;
 using MensageiroIF.Excecoes;
+using MensageiroIF.Funcoes;
+using MensageiroIF.Servicos;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
+
 namespace MensageiroIF.Cliente.Apresentação
 {
     public partial class FormEnvio : Form
@@ -15,145 +17,135 @@ namespace MensageiroIF.Cliente.Apresentação
         private readonly Usuario usuarioAtual;
         private readonly Timer temporizador = new Timer();
         private int quantidadeMensagens;
-        public FormEnvio(ServicoDeHistorico servico, Usuario usuarioAtual, Usuario usuarioDestinatario)
+        private bool carregandoDestinatarios;
+
+        public FormEnvio(ServicoDeHistorico servico, Usuario usuarioAtual)
         {
             InitializeComponent();
             this.servico = servico;
             this.usuarioAtual = usuarioAtual;
-            CarregarDestinatarios();
-            AtualizarHistorico();
-            quantidadeMensagens = servico.Resumo();
+
             temporizador.Interval = 1000;
             temporizador.Tick += Temporizador_Tick;
-            temporizador.Start();
             FormClosed += FormEnvio_FormClosed;
         }
+
+        private void FormEnvio_Load(object sender, EventArgs e)
+        {
+            CarregarDestinatarios();
+            AtualizarHistorico();
+            temporizador.Start();
+        }
+
+        // Devolve true se a lista de destinatários mudou.
         private bool CarregarDestinatarios()
         {
-            string selecionado = "Chat Geral";
-            if (cmbDestinatario.SelectedItem != null)
-            {
-                selecionado = cmbDestinatario.SelectedItem.ToString();
-            }
-            List<string> novosUsuarios = FuncoesUsuario.ObterUsuarios();
-            novosUsuarios.RemoveAll(usuario => usuario == usuarioAtual.Apelido);
-            novosUsuarios.Insert(0, "Chat Geral");
-            List<string> usuariosAtuais = cmbDestinatario.Items.Cast<object>().Select(item => item.ToString()).ToList();
-            if (novosUsuarios.SequenceEqual(usuariosAtuais))
-            {
+            string selecionado = cmbDestinatario.SelectedItem != null
+                ? cmbDestinatario.SelectedItem.ToString()
+                : Constantes.ChatGeral;
+
+            List<string> novos = FuncoesUsuario.ObterUsuarios();
+            novos.RemoveAll(u => u.Equals(usuarioAtual.Apelido, StringComparison.OrdinalIgnoreCase));
+            novos.Insert(0, Constantes.ChatGeral);
+
+            List<string> atuais = cmbDestinatario.Items.Cast<object>().Select(i => i.ToString()).ToList();
+            if (novos.SequenceEqual(atuais))
                 return false;
-            }
+
+            carregandoDestinatarios = true; // evita recarregar o histórico a cada item
             cmbDestinatario.BeginUpdate();
             try
             {
                 cmbDestinatario.Items.Clear();
-                foreach (string usuario in novosUsuarios)
-                {
+                foreach (string usuario in novos)
                     cmbDestinatario.Items.Add(usuario);
-                }
-                int indice = novosUsuarios.IndexOf(selecionado);
-                if (indice >= 0)
-                {
-                    cmbDestinatario.SelectedIndex = indice;
-                }
-                else if (cmbDestinatario.Items.Count > 0)
-                {
-                    cmbDestinatario.SelectedIndex = 0;
-                }
+
+                int indice = novos.IndexOf(selecionado);
+                cmbDestinatario.SelectedIndex = indice >= 0 ? indice : 0;
             }
             finally
             {
                 cmbDestinatario.EndUpdate();
+                carregandoDestinatarios = false;
             }
             return true;
         }
-        public void AtualizarHistorico()
+
+        private void AtualizarHistorico()
         {
-            lstHistorico.Items.Clear();
             if (cmbDestinatario.SelectedItem == null)
-            return;
+                return;
+
             string selecionado = cmbDestinatario.SelectedItem.ToString();
-            List<Mensagem> mensagens = servico.ObterHistorico();
-            foreach (Mensagem mensagem in mensagens)
-            {
-                if (selecionado == "Chat Geral")
-                {
-                    if (mensagem.Destinatario == "Chat Geral")
-                    {
-                        lstHistorico.Items.Add(mensagem.ToString());
-                    }
-                }
-                else
-                {
-                    bool enviada = mensagem.Remetente == usuarioAtual.Apelido && mensagem.Destinatario == selecionado;
-                    bool recebida = mensagem.Remetente == selecionado && mensagem.Destinatario == usuarioAtual.Apelido;
-                    if (enviada || recebida)
-                    {
-                        lstHistorico.Items.Add(mensagem.ToString());
-                    }
-                }
-            }
+            List<Mensagem> conversa = servico.ObterConversa(usuarioAtual.Apelido, selecionado);
+
+            lstHistorico.BeginUpdate();
+            lstHistorico.Items.Clear();
+            foreach (Mensagem mensagem in conversa)
+                lstHistorico.Items.Add(mensagem.ToString());
             if (lstHistorico.Items.Count > 0)
-            {
                 lstHistorico.TopIndex = lstHistorico.Items.Count - 1;
-            }
+            lstHistorico.EndUpdate();
         }
+
         private void Temporizador_Tick(object sender, EventArgs e)
         {
             try
             {
                 bool usuariosAlterados = CarregarDestinatarios();
-                int totalMensagens = servico.Resumo();
-                if (usuariosAlterados || totalMensagens != quantidadeMensagens)
+                int total = servico.Contar();
+                if (usuariosAlterados || total != quantidadeMensagens)
                 {
-                    quantidadeMensagens = totalMensagens;
+                    quantidadeMensagens = total;
                     AtualizarHistorico();
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Erro ao atualizar histórico: " + ex.Message);
+                // Arquivo ocupado ou erro passageiro: tenta de novo no próximo segundo, sem abrir caixa de mensagem.
+                Debug.WriteLine("Falha ao atualizar: " + ex.Message);
             }
         }
+
         private void btnEnviar_Click(object sender, EventArgs e)
         {
+            if (cmbDestinatario.SelectedItem == null)
+            {
+                MessageBox.Show("Selecione um destinatário.");
+                return;
+            }
+
+            string destinatario = cmbDestinatario.SelectedItem.ToString();
             try
             {
-                if (cmbDestinatario.SelectedItem == null)
-                {
-                    MessageBox.Show("Selecione um destinatário.");
-                    return;
-                }
-                string destinatario = cmbDestinatario.SelectedItem.ToString();
-                string texto = txtMensagem.Text.Trim();
-                Usuario usuarioDestinatario = new Usuario(destinatario);
-                DateTime data = DateTime.Now;
-                if (string.IsNullOrWhiteSpace(texto))
-                {
-                    MessageBox.Show("Digite uma mensagem.");
-                    return;
-                }
-                servico.Registrar(texto,usuarioAtual,usuarioDestinatario,data);
-                FuncoesEventos.RegistrarEnvio(usuarioAtual.Apelido, destinatario, texto);
-                quantidadeMensagens = servico.Resumo();
+                servico.Registrar(txtMensagem.Text, usuarioAtual.Apelido, destinatario, DateTime.Now);
+                FuncoesEventos.RegistrarEnvio(usuarioAtual.Apelido, destinatario, txtMensagem.Text.Trim());
+                txtMensagem.Clear();
+                txtMensagem.Focus();
+                quantidadeMensagens = servico.Contar();
                 AtualizarHistorico();
             }
-            catch (ProtocoloInvalidoException ex)
+            catch (MensagemInvalidaException ex)
             {
-                MessageBox.Show("Erro ao enviar mensagem: " + ex.Message);
+                MessageBox.Show(ex.Message);
+            }
+            catch (IOException)
+            {
+                MessageBox.Show("Não foi possível gravar a mensagem agora. Tente novamente.");
             }
         }
+
+        private void cmbDestinatario_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (!carregandoDestinatarios)
+                AtualizarHistorico();
+        }
+
         private void FormEnvio_FormClosed(object sender, FormClosedEventArgs e)
         {
             temporizador.Stop();
+            temporizador.Dispose();
             FuncoesEventos.RegistrarSaida(usuarioAtual.Apelido);
         }
-        private void FormEnvio_Load(object sender, EventArgs e)
-        {
-            CarregarDestinatarios();
-            AtualizarHistorico();
-        }
-        private void lstHistorico_SelectedIndexChanged(object sender, EventArgs e){}
-        private void comboBox1_SelectedIndexChanged(object sender, EventArgs e) {AtualizarHistorico();}
     }
 }

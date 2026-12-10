@@ -1,46 +1,62 @@
-﻿using System;
+using MensageiroIF.Infraestrutura;
+using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
 using System.IO;
+
 namespace MensageiroIF.Funcoes
 {
     public static class FuncoesEventos
     {
-        static FuncoesEventos()
+        private static readonly CanalArquivo canal = new CanalArquivo(CaminhosPadrao.CaminhoEventos);
+
+        private static string Agora()
         {
-            CaminhosPadrao.GarantirPastaRaiz();
-            if (!File.Exists(CaminhosPadrao.CaminhoEventos))
-                File.WriteAllText(CaminhosPadrao.CaminhoEventos, "");
+            return DateTime.Now.ToString(Constantes.FormatoData, CultureInfo.InvariantCulture);
         }
-        private static string LimparTexto(string texto)
+
+        private static string Limpar(string texto)
         {
             return (texto ?? "").Replace("|", " ").Replace("\r", " ").Replace("\n", " ");
         }
+
         private static void Registrar(string linha)
         {
-            File.AppendAllText(CaminhosPadrao.CaminhoEventos, linha + Environment.NewLine);
+            try
+            {
+                canal.Enviar(linha);
+            }
+            catch (IOException ex)
+            {
+                // Falha ao registrar o log não pode derrubar o app.
+                Debug.WriteLine("Não foi possível registrar o evento: " + ex.Message);
+            }
         }
+
         public static void RegistrarEntrada(string usuario)
         {
-            Registrar($"ENTROU|{LimparTexto(usuario)}|{DateTime.Now:yyyy-MM-ddTHH:mm:ss}");
+            Registrar($"ENTROU|{Limpar(usuario)}|{Agora()}");
         }
 
         public static void RegistrarSaida(string usuario)
         {
-            Registrar($"SAIU|{LimparTexto(usuario)}|{DateTime.Now:yyyy-MM-ddTHH:mm:ss}");
+            Registrar($"SAIU|{Limpar(usuario)}|{Agora()}");
         }
+
         public static void RegistrarCadastro(string usuario)
         {
-            Registrar($"CADASTRO|{LimparTexto(usuario)}|{DateTime.Now:yyyy-MM-ddTHH:mm:ss}");
+            Registrar($"CADASTRO|{Limpar(usuario)}|{Agora()}");
         }
-        public static void RegistrarEnvio(string remetente,string destinatario,string mensagem)
+
+        public static void RegistrarEnvio(string remetente, string destinatario, string mensagem)
         {
-            Registrar($"ENVIOU|{LimparTexto(remetente)}|" +$"{LimparTexto(destinatario)}|" +$"{DateTime.Now:yyyy-MM-ddTHH:mm:ss}|" +$"{LimparTexto(mensagem)}");
+            Registrar($"ENVIOU|{Limpar(remetente)}|{Limpar(destinatario)}|{Agora()}|{Limpar(mensagem)}");
         }
+
         public static List<string> ObterEventos()
         {
-            if (!File.Exists(CaminhosPadrao.CaminhoEventos))
-                return new List<string>();
-            return new List<string>(File.ReadAllLines(CaminhosPadrao.CaminhoEventos));
+            return canal.ReceberTodas();
         }
     }
 }

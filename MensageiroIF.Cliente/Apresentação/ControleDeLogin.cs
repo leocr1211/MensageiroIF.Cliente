@@ -1,99 +1,62 @@
-﻿using MensageiroIF.Contratos;
 using MensageiroIF.Dominio;
-using MensageiroIF.Excecoes;
 using MensageiroIF.Funcoes;
-using MensageiroIF.Infraestrutura;
-using MensageiroIF.Servicos;
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
+
 namespace MensageiroIF.Cliente.Apresentação
 {
     public partial class ControleDeLogin : UserControl
     {
-        private static Dictionary<string, string> usuarios = new Dictionary<string, string>();
-        private static string caminhoArquivo = "usuarios.txt";
         public string NomeDoUsuario
         {
             get { return txtNomedoUsuario.Text; }
             set { txtNomedoUsuario.Text = value; }
         }
+
         public string SenhaDoUsuario
         {
             get { return txtSenhaDoUsuario.Text; }
             set { txtSenhaDoUsuario.Text = value; }
         }
-        public Button BotaoEntrar
-        {
-            get { return btnEntra; }
-            set { btnEntra = value; }
-        }
-        public Button BotaoCadastro
-        {
-            get { return btnCasdastra; }
-            set { btnCasdastra = value; }
-        }
+
         public ControleDeLogin()
         {
             InitializeComponent();
         }
-        static ControleDeLogin()
-        {
-            if (File.Exists(caminhoArquivo))
-            {
-                string[] linhas = File.ReadAllLines(caminhoArquivo);
-                foreach (string linha in linhas)
-                {
-                    string[] dados = linha.Split('|');
 
-                    if (dados.Length == 2)
-                    {
-                        string nome = dados[0];
-                        string senha = dados[1];
-
-                        if (!usuarios.ContainsKey(nome))
-                        {
-                            usuarios.Add(nome, senha);
-                        }
-                    }
-                }
-            }
-        }
-        private void grpCaixaDeLogin_Enter(object sender, EventArgs e){}
         private void btnEntra_Click(object sender, EventArgs e)
         {
-            string nome = NomeDoUsuario.Trim();
-            string senha = SenhaDoUsuario;
-            if (FuncoesUsuario.VerificarLogin(nome, senha))
+            try
             {
-                MessageBox.Show("Login realizado!");
+                string nome = FuncoesUsuario.Autenticar(NomeDoUsuario, SenhaDoUsuario);
+                if (nome == null)
+                {
+                    MessageBox.Show("Usuário ou senha incorretos.");
+                    return;
+                }
+
+                Form telaLogin = FindForm();
+                FormEnvio telaChat = new FormEnvio(Program.Servico, new Usuario(nome));
+                telaChat.FormClosed += (s, args) => telaLogin.Close();
+
                 FuncoesEventos.RegistrarEntrada(nome);
-                Usuario remetente = new Usuario(nome);
-                IRepositorioDeMensagens repo = new RepositorioEmArquivo();
-                ServicoDeHistorico servico = new ServicoDeHistorico(repo);
-                Form formularioLogin = FindForm();
-                FormEnvio formularioEnvio = new FormEnvio(servico, remetente, new Usuario(""));
-                formularioEnvio.FormClosed += (s, args) => { formularioLogin.Close(); };
-                formularioEnvio.Show();
+                SenhaDoUsuario = "";
+                telaLogin.Hide();
+                telaChat.Show();
             }
-            else
+            catch (Exception ex)
             {
-                MessageBox.Show("Usuário ou senha incorretos.");
+                MessageBox.Show("Não foi possível entrar: " + ex.Message);
             }
         }
+
         private void btnCasdastra_Click(object sender, EventArgs e)
         {
             try
             {
-                FuncoesUsuario.Cadastrar(NomeDoUsuario.Trim(), SenhaDoUsuario);
-                FuncoesEventos.RegistrarCadastro(NomeDoUsuario.Trim());
+                string nome = NomeDoUsuario.Trim();
+                FuncoesUsuario.Cadastrar(nome, SenhaDoUsuario);
+                FuncoesEventos.RegistrarCadastro(nome);
                 MessageBox.Show("Cadastro realizado!");
             }
             catch (Exception ex)
@@ -101,6 +64,10 @@ namespace MensageiroIF.Cliente.Apresentação
                 MessageBox.Show(ex.Message);
             }
         }
-    
+
+        private void ControleDeLogin_Load(object sender, EventArgs e)
+        {
+
+        }
     }
 }

@@ -1,28 +1,18 @@
-﻿using MensageiroIF.Contratos;
-using MensageiroIF.Infraestrutura;
-using MensageiroIF.Servicos;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
+
 namespace MensageiroIF.Cliente.Apresentação
 {
+    // Tela de login/cadastro: toda a lógica está no ControleDeLogin.
     public partial class FormCadastro : Form
     {
-        private static Dictionary<string, string> usuarios = new Dictionary<string, string>();
-        private ServicoDeHistorico historico;
         public FormCadastro()
         {
             InitializeComponent();
-            IRepositorioDeMensagens repo = new RepositorioEmMemoria();
-            historico = new ServicoDeHistorico(repo);
         }
-        private void FormCadastro_Load(object sender, EventArgs e){}
-        private void controleDeLogin1_Load(object sender, EventArgs e){}
+
+        private void FormCadastro_Load(object sender, System.EventArgs e)
+        {
+
+        }
     }
 }

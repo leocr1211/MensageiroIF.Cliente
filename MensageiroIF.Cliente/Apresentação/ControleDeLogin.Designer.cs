@@ -52,7 +52,6 @@
             this.grpCaixaDeLogin.TabIndex = 0;
             this.grpCaixaDeLogin.TabStop = false;
             this.grpCaixaDeLogin.Text = "Cadastro/Login";
-            this.grpCaixaDeLogin.Enter += new System.EventHandler(this.grpCaixaDeLogin_Enter);
             // 
             // btnCasdastra
             // 
@@ -77,9 +76,8 @@
             // txtNomedoUsuario
             // 
             this.txtNomedoUsuario.Location = new System.Drawing.Point(59, 68);
-            this.txtNomedoUsuario.Multiline = true;
             this.txtNomedoUsuario.Name = "txtNomedoUsuario";
-            this.txtNomedoUsuario.Size = new System.Drawing.Size(376, 46);
+            this.txtNomedoUsuario.Size = new System.Drawing.Size(376, 20);
             this.txtNomedoUsuario.TabIndex = 5;
             // 
             // label2
@@ -94,10 +92,10 @@
             // txtSenhaDoUsuario
             // 
             this.txtSenhaDoUsuario.Location = new System.Drawing.Point(59, 170);
-            this.txtSenhaDoUsuario.Multiline = true;
             this.txtSenhaDoUsuario.Name = "txtSenhaDoUsuario";
-            this.txtSenhaDoUsuario.Size = new System.Drawing.Size(376, 46);
+            this.txtSenhaDoUsuario.Size = new System.Drawing.Size(376, 20);
             this.txtSenhaDoUsuario.TabIndex = 3;
+            this.txtSenhaDoUsuario.UseSystemPasswordChar = true;
             // 
             // label1
             // 
@@ -115,6 +113,7 @@
             this.Controls.Add(this.grpCaixaDeLogin);
             this.Name = "ControleDeLogin";
             this.Size = new System.Drawing.Size(526, 343);
+            this.Load += new System.EventHandler(this.ControleDeLogin_Load);
             this.grpCaixaDeLogin.ResumeLayout(false);
             this.grpCaixaDeLogin.PerformLayout();
             this.ResumeLayout(false);

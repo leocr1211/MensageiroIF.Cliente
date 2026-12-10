@@ -1,53 +1,65 @@
-﻿using MensageiroIF.Contratos;
+using MensageiroIF.Contratos;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Threading;
+
 namespace MensageiroIF.Infraestrutura
 {
-    class CanalArquivo : ICanalDeComunicacao
+    /// <summary>
+    /// Único lugar do projeto que lê/escreve linhas em arquivo.
+    /// Tenta algumas vezes quando outro processo está usando o arquivo.
+    /// </summary>
+    public class CanalArquivo : ICanalDeComunicacao
     {
+        private const int Tentativas = 5;
         private readonly string caminho;
+
         public CanalArquivo(string caminhoArquivo)
         {
             caminho = caminhoArquivo;
-            CaminhosPadrao.GarantirPastaRaiz();
-
-            if (!File.Exists(caminho))
-            {
-                File.WriteAllText(caminho, string.Empty);
-            }
+            Directory.CreateDirectory(Path.GetDirectoryName(caminho));
+            // AppendAllText cria o arquivo se não existir e nunca apaga o conteúdo.
+            Tentar(() => File.AppendAllText(caminho, string.Empty));
         }
+
         public void Enviar(string linha)
         {
-            File.AppendAllText(caminho, linha + Environment.NewLine);
+            // Quebra de linha dentro da mensagem quebraria o formato do arquivo.
+            linha = (linha ?? "").Replace("\r", " ").Replace("\n", " ");
+            Tentar(() => File.AppendAllText(caminho, linha + Environment.NewLine));
         }
+
         public List<string> ReceberTodas()
         {
-            if (!File.Exists(caminho))
+            List<string> linhas = new List<string>();
+            Tentar(() =>
             {
-                return new List<string>();
-            }
-            try
-            {
+                linhas.Clear();
                 using (FileStream stream = new FileStream(caminho, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
-                using (StreamReader reader = new StreamReader(stream))
+                using (StreamReader leitor = new StreamReader(stream))
                 {
-                    List<string> linhas = new List<string>();
                     string linha;
-                    while ((linha = reader.ReadLine()) != null)
-                    {
+                    while ((linha = leitor.ReadLine()) != null)
                         linhas.Add(linha);
-                    }
-                    return linhas;
                 }
-            }
-            catch (IOException)
+            });
+            return linhas;
+        }
+
+        private static void Tentar(Action acao)
+        {
+            for (int i = 1; ; i++)
             {
-                // Se não conseguir ler agora, retorna lista vazia e tenta depois
-                return new List<string>();
+                try
+                {
+                    acao();
+                    return;
+                }
+                catch (IOException) when (i < Tentativas)
+                {
+                    Thread.Sleep(50);
+                }
             }
         }
     }

@@ -60,7 +60,6 @@
             this.lstHistorico.Name = "lstHistorico";
             this.lstHistorico.Size = new System.Drawing.Size(520, 277);
             this.lstHistorico.TabIndex = 2;
-            this.lstHistorico.SelectedIndexChanged += new System.EventHandler(this.lstHistorico_SelectedIndexChanged);
             // 
             // cmbDestinatario
             // 
@@ -69,7 +68,7 @@
             this.cmbDestinatario.Name = "cmbDestinatario";
             this.cmbDestinatario.Size = new System.Drawing.Size(317, 21);
             this.cmbDestinatario.TabIndex = 3;
-            this.cmbDestinatario.SelectedIndexChanged += new System.EventHandler(this.comboBox1_SelectedIndexChanged);
+            this.cmbDestinatario.SelectedIndexChanged += new System.EventHandler(this.cmbDestinatario_SelectedIndexChanged);
             // 
             // label1
             // 
@@ -85,6 +84,7 @@
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(545, 388);
+            this.AcceptButton = this.btnEnviar;
             this.Controls.Add(this.label1);
             this.Controls.Add(this.cmbDestinatario);
             this.Controls.Add(this.lstHistorico);

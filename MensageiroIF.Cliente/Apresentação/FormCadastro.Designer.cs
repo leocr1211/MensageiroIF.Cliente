@@ -35,9 +35,10 @@
             // 
             this.controleDeLogin1.Location = new System.Drawing.Point(12, 12);
             this.controleDeLogin1.Name = "controleDeLogin1";
+            this.controleDeLogin1.NomeDoUsuario = "";
+            this.controleDeLogin1.SenhaDoUsuario = "";
             this.controleDeLogin1.Size = new System.Drawing.Size(527, 343);
             this.controleDeLogin1.TabIndex = 0;
-            this.controleDeLogin1.Load += new System.EventHandler(this.controleDeLogin1_Load);
             // 
             // FormCadastro
             // 

@@ -1,35 +1,36 @@
-﻿using MensageiroIF.Excecoes;
-using MensageiroIF.Servidor;
+using MensageiroIF.Infraestrutura;
 using System;
-using System.IO;
 using System.Threading;
+
 namespace MensageiroIF.Servicos
 {
     public static class MonitorEventos
     {
         public static void Iniciar()
         {
-            CaminhosPadrao.GarantirPastaRaiz();
+            CanalArquivo canal = new CanalArquivo(CaminhosPadrao.CaminhoEventos);
             Console.WriteLine("Servidor iniciado!");
             Console.WriteLine("Monitorando eventos...\n");
+
+            // Começa do fim: eventos antigos não são repetidos quando o servidor reinicia.
             int ultimaLinha = 0;
+            try { ultimaLinha = canal.ReceberTodas().Count; }
+            catch (Exception ex) { Console.WriteLine("Erro ao ler eventos: " + ex.Message); }
+
             while (true)
             {
                 try
                 {
-                    if (File.Exists(CaminhosPadrao.CaminhoEventos))
-                    {
-                        string[] linhas = File.ReadAllLines(CaminhosPadrao.CaminhoEventos);
+                    var linhas = canal.ReceberTodas();
+                    if (ultimaLinha > linhas.Count)
+                        ultimaLinha = 0; // arquivo foi apagado/recriado
 
-                        while (ultimaLinha < linhas.Length)
-                        {
-                            ProcessadorEventos.Processar(linhas[ultimaLinha]);
-                            ultimaLinha++;
-                        }
-                    }
+                    for (; ultimaLinha < linhas.Count; ultimaLinha++)
+                        ProcessadorEventos.Processar(linhas[ultimaLinha]);
                 }
-                catch (ProtocoloInvalidoException ex)
+                catch (Exception ex)
                 {
+                    // O servidor nunca pode cair por causa de um erro de leitura.
                     Console.WriteLine("Erro ao processar evento: " + ex.Message);
                 }
                 Thread.Sleep(500);

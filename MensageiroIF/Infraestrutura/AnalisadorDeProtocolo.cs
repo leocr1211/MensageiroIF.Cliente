@@ -1,59 +1,43 @@
-﻿using MensageiroIF.Dominio;
+using MensageiroIF.Dominio;
 using MensageiroIF.Excecoes;
 using System;
-using System.Collections.Generic;
-using System.Drawing;
+using System.Globalization;
 using System.Linq;
-using System.Linq.Expressions;
 
 namespace MensageiroIF.Infraestrutura
 {
     public class AnalisadorDeProtocolo
     {
+        // Formato: ENVIAR|remetente|destinatario|data|conteudo (o conteúdo pode ter '|')
         public MensagemTexto Analisar(string linha)
         {
             if (string.IsNullOrWhiteSpace(linha))
-            {
                 throw new ProtocoloInvalidoException("O protocolo não pode estar vazio.");
-            }
+
             string[] campos = linha.Split('|');
-
             if (campos.Length < 5)
-            {
                 throw new ProtocoloInvalidoException("O protocolo possui campos insuficientes.");
-            }
-            string comando = campos[0].Trim();
 
-            if (comando != "ENVIAR")
-            {
+            if (campos[0].Trim() != "ENVIAR")
                 throw new ProtocoloInvalidoException("Comando inválido. Esperado: ENVIAR.");
-            }
-            string Remetente = campos[1].Trim();
-            if (string.IsNullOrWhiteSpace(Remetente))
-            {
+
+            string remetente = campos[1].Trim();
+            if (remetente == "")
                 throw new ProtocoloInvalidoException("O remetente não pode estar vazio.");
-            }
-            string Destinatario = campos[2].Trim();
-            string dataTexto = campos[3].Trim();
-            DateTime dataHora;
-            bool dataValida = DateTime.TryParse(dataTexto, out dataHora);
-            if (!dataValida)
-            {
+
+            string destinatario = campos[2].Trim();
+            if (destinatario == "")
+                throw new ProtocoloInvalidoException("O destinatário não pode estar vazio.");
+
+            DateTime data;
+            if (!DateTime.TryParse(campos[3].Trim(), CultureInfo.InvariantCulture, DateTimeStyles.None, out data))
                 throw new ProtocoloInvalidoException("A data informada é inválida.");
-            }
+
             string conteudo = string.Join("|", campos.Skip(4));
             if (string.IsNullOrWhiteSpace(conteudo))
-            {
                 throw new ProtocoloInvalidoException("O conteúdo da mensagem não pode estar vazio.");
-            }
-            Usuario remetente = new Usuario(Remetente);
-            Usuario destinatario = new Usuario(Destinatario);
-            MensagemTexto mensagem = new MensagemTexto(conteudo, remetente, destinatario, dataHora);
-            mensagem.Remetente = remetente.Apelido;
-            mensagem.Destinatario = destinatario.Apelido;
-            mensagem.Corpo = conteudo;
-            mensagem.Data = dataHora;
-            return mensagem;
+
+            return new MensagemTexto(conteudo, remetente, destinatario, data);
         }
     }
 }

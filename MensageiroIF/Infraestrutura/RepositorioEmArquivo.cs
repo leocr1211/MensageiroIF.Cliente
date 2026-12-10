@@ -1,34 +1,34 @@
-﻿using MensageiroIF.Contratos;
+using MensageiroIF.Contratos;
 using MensageiroIF.Dominio;
 using MensageiroIF.Excecoes;
-using MensageiroIF.Infraestrutura;
-using MensageiroIF.Servicos;
-using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Diagnostics;
+using System.Globalization;
 
 namespace MensageiroIF.Infraestrutura
 {
     public class RepositorioEmArquivo : IRepositorioDeMensagens
     {
         private readonly CanalArquivo canal;
-        public RepositorioEmArquivo()
+        private readonly AnalisadorDeProtocolo analisador = new AnalisadorDeProtocolo();
+
+        public RepositorioEmArquivo() : this(CaminhosPadrao.CaminhoHistorico) { }
+
+        // Receber o caminho permite usar um arquivo temporário nos testes.
+        public RepositorioEmArquivo(string caminho)
         {
-            CaminhosPadrao.GarantirPastaRaiz();
-            canal = new CanalArquivo(CaminhosPadrao.CaminhoHistorico);
+            canal = new CanalArquivo(caminho);
         }
+
         public void Guardar(Mensagem mensagem)
         {
-            string linha = $"ENVIAR|{mensagem.Remetente}|{mensagem.Destinatario}|{mensagem.Data:yyyy-MM-ddTHH:mm:ss}|{mensagem.Corpo}";
-            canal.Enviar(linha);
+            string data = mensagem.Data.ToString(Constantes.FormatoData, CultureInfo.InvariantCulture);
+            canal.Enviar($"ENVIAR|{mensagem.Remetente}|{mensagem.Destinatario}|{data}|{mensagem.Corpo}");
         }
+
         public List<Mensagem> Listar()
         {
             List<Mensagem> mensagens = new List<Mensagem>();
-            AnalisadorDeProtocolo analisador = new AnalisadorDeProtocolo();
             foreach (string linha in canal.ReceberTodas())
             {
                 if (string.IsNullOrWhiteSpace(linha)) continue;
@@ -36,9 +36,9 @@ namespace MensageiroIF.Infraestrutura
                 {
                     mensagens.Add(analisador.Analisar(linha));
                 }
-                catch(ProtocoloInvalidoException ex)
+                catch (ProtocoloInvalidoException ex)
                 {
-                    Console.WriteLine("Erro ao analisar linha: " + ex.Message);
+                    Debug.WriteLine("Linha ignorada: " + ex.Message);
                 }
             }
             return mensagens;

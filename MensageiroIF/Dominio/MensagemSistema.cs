@@ -1,36 +1,35 @@
-﻿using MensageiroIF.Excecoes;
+using MensageiroIF.Excecoes;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Globalization;
+
 namespace MensageiroIF.Dominio
 {
     public class MensagemSistema : Mensagem
     {
-        public int Prioridade { get; set; }
-        public override void Exibir()
+        public int Prioridade { get; }
+
+        public MensagemSistema(string remetente, string corpo, int prioridade) : base(remetente, Constantes.ChatGeral, DateTime.Now, corpo)
         {
-            Console.WriteLine($"\n[SISTEMA] - Prioridade {Prioridade} - {Remetente}: {Corpo}");
+            Prioridade = prioridade;
         }
 
+        public override string Formatar()
+        {
+            return $"[{Data:dd/MM HH:mm}] [SISTEMA - prioridade {Prioridade}] {Remetente}: {Corpo}";
+        }
+
+        // Linha esperada: Tipo|Remetente|Corpo|Prioridade
         public static MensagemSistema CriarMensagem(string linha)
         {
-            string[] campos = linha.Split('|');
-
+            string[] campos = (linha ?? "").Split('|');
             if (campos.Length < 4)
-            {
-                throw new ProtocoloInvalidoException($"Protocolo inválido! A linha enviada possui apenas {campos.Length} campos, mas o sistema exige no mínimo 4 campos [Tipo | Remetente | Corpo | Prioridade]");
-            }
-            else
-            {
-                MensagemSistema msg = new MensagemSistema();
-                msg.Remetente = campos[1].Trim();
-                msg.Corpo = campos[2].Trim();
-                msg.Prioridade = int.Parse(campos[3].Trim());
-                msg.Data = DateTime.Now;
-                return msg;
-            }
+                throw new ProtocoloInvalidoException($"Protocolo inválido! A linha possui {campos.Length} campos, mas são exigidos 4 [Tipo|Remetente|Corpo|Prioridade].");
+
+            int prioridade;
+            if (!int.TryParse(campos[3].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out prioridade))
+                throw new ProtocoloInvalidoException("A prioridade precisa ser um número inteiro.");
+
+            return new MensagemSistema(campos[1].Trim(), campos[2].Trim(), prioridade);
         }
     }
 }

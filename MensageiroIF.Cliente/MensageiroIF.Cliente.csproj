@@ -64,9 +64,6 @@
     <Compile Include="Apresentação\FormEnvio.Designer.cs">
       <DependentUpon>FormEnvio.cs</DependentUpon>
     </Compile>
-    <Compile Include="Funcoes\FuncoesEventos.cs" />
-    <Compile Include="Funcoes\FuncoesMensagem.cs" />
-    <Compile Include="Funcoes\FuncoesUsuario.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Apresentação\ControleDeLogin.resx">

@@ -12,7 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\MensageiroIF.Cliente\MensageiroIF.Cliente.csproj" />
+    <ProjectReference Include="..\MensageiroIF\MensageiroIF.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,16 +1,15 @@
-﻿using System;
-using System.IO;
-using System.Threading;
-using MensageiroIF.Excecoes;
-namespace MensageiroIF.Servidor
+using System;
+
+namespace MensageiroIF.Servicos
 {
     public static class ProcessadorEventos
     {
         public static void Processar(string linha)
         {
-            string[] dados = linha.Split('|');
+            string[] dados = (linha ?? "").Split('|');
             if (dados.Length < 3)
                 return;
+
             switch (dados[0])
             {
                 case "CADASTRO":
@@ -24,9 +23,7 @@ namespace MensageiroIF.Servidor
                     break;
                 case "ENVIOU":
                     if (dados.Length >= 5)
-                    {
-                        Console.WriteLine(dados[1] + " enviou uma mensagem para " + dados[2] + " No momento : " + dados[3]);
-                    }
+                        Console.WriteLine(dados[1] + " enviou uma mensagem para " + dados[2] + " em " + dados[3]);
                     break;
                 default:
                     Console.WriteLine("Evento desconhecido: " + linha);
